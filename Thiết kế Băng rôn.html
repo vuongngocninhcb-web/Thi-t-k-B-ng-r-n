@@ -1,0 +1,425 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Thiết kế Băng rôn</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Arimo:wght@400;700&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:wght@400;700&family=Merriweather:wght@400;700;900&family=Montserrat:wght@400;700;800&family=Noto+Sans:wght@400;700;800&family=Noto+Serif:wght@400;700;800&family=Oswald:wght@400;600;700&family=Playfair+Display:wght@400;700;800&family=Roboto+Condensed:wght@400;700;800&family=Roboto+Slab:wght@400;700;800&family=Roboto:wght@400;700;900&family=Tinos:ital,wght@0,400;0,700;1,700&display=swap">
+<style>
+/* Layout: bản xem trước băng rôn trải ngang ở trên, bảng điều khiển chia cột bên dưới */
+:root{
+  --bg:#f6f3f2; --panel:#ffffff; --fg:#231b1a; --muted:#6d605e; --line:#e3dad8;
+  --accent:#b3261e; --accent-fg:#ffffff; --field:#fbf9f8; --stage:#e9e3e1;
+  --ui:"Be Vietnam Pro",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#171313; --panel:#221c1b; --fg:#f1e9e7; --muted:#ad9f9c; --line:#3a302e;
+  --accent:#ef6b5f; --accent-fg:#1b0f0e; --field:#1c1716; --stage:#2b2423; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#171313; --panel:#221c1b; --fg:#f1e9e7; --muted:#ad9f9c; --line:#3a302e;
+  --accent:#ef6b5f; --accent-fg:#1b0f0e; --field:#1c1716; --stage:#2b2423; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--ui);font-size:14px;line-height:1.5}
+.wrap{max-width:1280px;margin:0 auto;padding-block:20px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{font-size:22px;margin:0;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:var(--muted);margin:2px 0 0;font-size:13px}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:8px 14px;font-weight:600}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.stage{background:var(--stage);border-radius:12px;padding:18px 14px 10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.canvasbox{position:relative;width:100%;min-width:0}
+#preview{display:block;width:100%;height:auto;box-shadow:0 6px 22px rgba(0,0,0,.25)}
+.dims{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;gap:8px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:980px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grid .span{grid-column:1/-1}}
+@media (max-width:640px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin:0;color:var(--muted);font-weight:700}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500;min-width:0}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+input[type=text],input[type=number],select,textarea{font:inherit;color:var(--fg);background:var(--field);border:1px solid var(--line);border-radius:7px;padding:7px 9px;width:100%;min-width:0}
+textarea{font-family:"Tinos",serif;font-weight:700;font-size:15px;resize:vertical;min-height:120px;line-height:1.45}
+.hint{color:var(--muted);font-size:12px;margin:0}
+.colors{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.color{display:flex;align-items:center;gap:8px;font-size:13px}
+.color input[type=color]{width:38px;height:32px;border:1px solid var(--line);border-radius:6px;padding:2px;background:var(--field);flex:none}
+.color code{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.swatches{display:flex;flex-wrap:wrap;gap:6px}
+.sw{padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line)}
+.toggle{display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer}
+.toggle input{width:18px;height:18px;accent-color:var(--accent)}
+.range{display:flex;flex-direction:column;gap:2px;font-size:13px}
+.range .lab{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.range .lab b{font-weight:600;color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.lines{display:flex;flex-direction:column;gap:8px}
+.lineitem{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--field)}
+.lineitem .t{font-family:"Tinos",serif;font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lineitem .ctrls{display:grid;grid-template-columns:80px minmax(0,1fr) auto;gap:6px;align-items:center}
+.lineitem .ctrls input[type=color]{width:34px;height:30px;padding:2px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.lineitem .num{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+.lineitem .num input{padding:5px 6px}
+.lc{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+.lc input[type=checkbox]{accent-color:var(--accent)}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;min-width:0}
+fieldset[disabled]{opacity:.45}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;z-index:20;max-width:calc(100% - 32px)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:30;padding:max(16px,env(safe-area-inset-left,0px))}
+.modal .box{background:var(--panel);border-radius:12px;padding:16px;max-width:1100px;width:100%;display:flex;flex-direction:column;gap:10px}
+.modal img{width:100%;height:auto;border:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Thiết kế Băng rôn</h1>
+      <p class="sub">Gõ nội dung, nhấn Enter để xuống dòng. Chữ tự co giãn cho vừa băng rôn.</p>
+    </div>
+    <div class="actions">
+      <button id="btnReset" type="button">Khôi phục mẫu ban đầu</button>
+      <button id="btnPng" class="primary" type="button">Tải ảnh PNG</button>
+      <button id="btnJpg" type="button">Tải ảnh JPG</button>
+    </div>
+  </header>
+
+  <section class="stage" aria-label="Xem trước băng rôn">
+    <div class="canvasbox"><canvas id="preview" width="2200" height="320"></canvas></div>
+    <div class="dims"><span id="dimText">11 m × 1,6 m</span><span id="ratioText"></span></div>
+  </section>
+
+  <div class="grid">
+    <div class="card span">
+      <h2>Nội dung</h2>
+      <label class="f" for="txt">Mỗi dòng gõ ở đây là một dòng trên băng rôn
+        <textarea id="txt" rows="5" spellcheck="false"></textarea>
+      </label>
+      <label class="toggle" for="upper"><input type="checkbox" id="upper"> Tự động viết HOA toàn bộ</label>
+      <h2>Từng dòng</h2>
+      <p class="hint">Cỡ chữ tính theo % so với dòng lớn nhất. Có thể chọn font và màu riêng cho từng dòng.</p>
+      <div class="lines" id="lines"></div>
+    </div>
+
+    <div class="card">
+      <h2>Kích thước</h2>
+      <div class="row">
+        <label class="f" for="wM">Chiều dài (m)<input type="number" id="wM" step="0.1" min="0.5"></label>
+        <label class="f" for="hM">Chiều cao (m)<input type="number" id="hM" step="0.1" min="0.2"></label>
+      </div>
+      <h2>Màu sắc</h2>
+      <div class="colors">
+        <label class="color" for="cBg"><input type="color" id="cBg"> Nền <code id="cBgV"></code></label>
+        <label class="color" for="cText"><input type="color" id="cText"> Chữ <code id="cTextV"></code></label>
+        <label class="color" for="cBorder"><input type="color" id="cBorder"> Khung viền <code id="cBorderV"></code></label>
+      </div>
+      <div class="swatches" id="swatches"></div>
+      <h2>Font chữ chung</h2>
+      <label class="f" for="font">Font
+        <select id="font"></select>
+      </label>
+      <label class="f" for="fontCustom">Hoặc gõ tên font đã cài trên máy (VD: UTM Avo, VNI-Times)
+        <input type="text" id="fontCustom" placeholder="Để trống nếu dùng font ở trên">
+      </label>
+      <div class="row">
+        <label class="toggle" for="bold"><input type="checkbox" id="bold"> Chữ đậm</label>
+        <label class="toggle" for="italic"><input type="checkbox" id="italic"> Chữ nghiêng</label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Khung viền</h2>
+      <label class="toggle" for="borderOn"><input type="checkbox" id="borderOn"> Bật khung viền</label>
+      <fieldset id="borderSet">
+        <label class="f" for="borderStyle">Kiểu khung
+          <select id="borderStyle">
+            <option value="double">Viền đôi (dày ngoài, mảnh trong)</option>
+            <option value="single">Viền đơn</option>
+            <option value="triple">Viền ba nét (mảnh – dày – mảnh)</option>
+            <option value="corner">Viền đôi có góc trang trí</option>
+          </select>
+        </label>
+        <div class="range"><span class="lab"><label for="bMargin">Cách mép băng rôn</label><b id="bMarginV"></b></span><input type="range" id="bMargin" min="0" max="20" step="0.5"></div>
+        <div class="range"><span class="lab"><label for="bWidth">Độ dày nét viền</label><b id="bWidthV"></b></span><input type="range" id="bWidth" min="0.5" max="8" step="0.25"></div>
+      </fieldset>
+      <h2>Bố cục chữ</h2>
+      <div class="range"><span class="lab"><label for="pad">Lề chữ</label><b id="padV"></b></span><input type="range" id="pad" min="0" max="30" step="0.5"></div>
+      <div class="range"><span class="lab"><label for="lh">Khoảng cách dòng</label><b id="lhV"></b></span><input type="range" id="lh" min="0.9" max="2" step="0.05"></div>
+      <div class="range"><span class="lab"><label for="sx">Độ rộng nét chữ (kéo hẹp / kéo bè)</label><b id="sxV"></b></span><input type="range" id="sx" min="50" max="140" step="1"></div>
+      <div class="range"><span class="lab"><label for="scale">Cỡ chữ tổng</label><b id="scaleV"></b></span><input type="range" id="scale" min="40" max="100" step="1"></div>
+      <div class="range"><span class="lab"><label for="ls">Giãn cách chữ</label><b id="lsV"></b></span><input type="range" id="ls" min="-5" max="30" step="0.5"></div>
+      <label class="toggle" for="fill"><input type="checkbox" id="fill"> Kéo giãn từng dòng cho kín chiều ngang</label>
+      <h2>Xuất ảnh</h2>
+      <label class="f" for="res">Độ phân giải
+        <select id="res">
+          <option value="4000">Xem nhanh – rộng 4.000 px</option>
+          <option value="8000">In vừa – rộng 8.000 px</option>
+          <option value="11000">In lớn – 100 px/m×10 (11.000 px)</option>
+          <option value="16000">In rất lớn – rộng 16.000 px</option>
+        </select>
+      </label>
+    </div>
+  </div>
+</div>
+<div id="toast" class="toast" hidden></div>
+<div id="modal" class="modal" hidden><div class="box">
+  <p class="hint" style="font-size:14px;color:var(--fg)">Trình xem này không tải file trực tiếp được. Nhấn chuột phải (hoặc giữ ngón tay) vào ảnh dưới đây và chọn “Lưu hình ảnh”.</p>
+  <img id="modalImg" alt="Ảnh băng rôn">
+  <div class="actions"><button id="modalClose" type="button">Đóng</button></div>
+</div></div>
+
+<script>
+const FONTS = [
+  ["Tinos","Tinos (giống Times New Roman)"],
+  ["Times New Roman","Times New Roman (máy tính)"],
+  ["Arimo","Arimo (giống Arial)"],
+  ["Arial","Arial (máy tính)"],
+  ["Roboto","Roboto"],
+  ["Roboto Condensed","Roboto Condensed (chữ hẹp)"],
+  ["Roboto Slab","Roboto Slab"],
+  ["Oswald","Oswald (chữ cao, hẹp)"],
+  ["Anton","Anton (khối đậm)"],
+  ["Noto Serif","Noto Serif"],
+  ["Noto Sans","Noto Sans"],
+  ["Be Vietnam Pro","Be Vietnam Pro"],
+  ["Montserrat","Montserrat"],
+  ["Playfair Display","Playfair Display"],
+  ["Lora","Lora"],
+  ["Merriweather","Merriweather"]
+];
+const DEFAULT = {
+  text:"NHIỆT LIỆT CHÀO MỪNG QUÝ VỊ ĐẠI BIỂU ĐẾN DỰ HỘI THẢO KHOA HỌC\n“HOÀNG VĂN NỌN - NGƯỜI CHIẾN SĨ CỘNG SẢN KIÊN TRUNG,\nNGƯỜI CON ƯU TÚ CỦA QUÊ HƯƠNG CÁCH MẠNG CAO BẰNG”!",
+  lines:[{size:78},{size:100},{size:100}],
+  upper:true, wM:11, hM:1.6,
+  cBg:"#da251d", cText:"#ffff00", cBorder:"#ffff00",
+  font:"Tinos", fontCustom:"", bold:true, italic:false,
+  borderOn:true, borderStyle:"double", bMargin:4, bWidth:2.5,
+  pad:6, lh:1.3, sx:100, scale:100, ls:0, fill:false, res:"8000"
+};
+const SWATCHES = [
+  ["Đỏ – Vàng","#da251d","#ffff00"],["Đỏ thẫm – Vàng kim","#b0121b","#ffd700"],
+  ["Đỏ – Trắng","#d0021b","#ffffff"],["Xanh – Trắng","#0b4ea2","#ffffff"],["Xanh – Vàng","#0a3d91","#ffe600"]
+];
+const KEY="bangron-v1";
+let S = load();
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.text!=null)return Object.assign({},DEFAULT,v);}catch(e){}return JSON.parse(JSON.stringify(DEFAULT));}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+const $=id=>document.getElementById(id);
+
+// --- build UI ---
+const fontSel=$("font");
+FONTS.forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;o.style.fontFamily=`"${v}"`;fontSel.appendChild(o);});
+const swBox=$("swatches");
+SWATCHES.forEach(([n,bg,fg])=>{const b=document.createElement("button");b.type="button";b.className="sw";b.textContent=n;b.style.background=bg;b.style.color=fg;b.style.borderColor=bg;
+  b.onclick=()=>{S.cBg=bg;S.cText=fg;S.cBorder=fg;syncUI();render();};swBox.appendChild(b);});
+
+const simple=["wM","hM","font","fontCustom","borderStyle","res"];
+const checks=["upper","bold","italic","borderOn","fill"];
+const ranges={bMargin:v=>v+" cm",bWidth:v=>v+" cm",pad:v=>v+" cm",lh:v=>(+v).toFixed(2),sx:v=>v+"%",scale:v=>v+"%",ls:v=>v+"%"};
+const colors=["cBg","cText","cBorder"];
+
+function syncUI(){
+  $("txt").value=S.text;
+  simple.forEach(k=>$(k).value=S[k]);
+  checks.forEach(k=>$(k).checked=!!S[k]);
+  Object.keys(ranges).forEach(k=>{$(k).value=S[k];$(k+"V").textContent=ranges[k](S[k]);});
+  colors.forEach(k=>{$(k).value=S[k];$(k+"V").textContent=S[k].toUpperCase();});
+  $("borderSet").disabled=!S.borderOn;
+  buildLines();
+}
+$("txt").addEventListener("input",e=>{S.text=e.target.value;buildLines();render();});
+simple.forEach(k=>$(k).addEventListener("input",e=>{let v=e.target.value;if(e.target.type==="number"){v=parseFloat(v);if(!(v>0))return;}S[k]=v;render();}));
+checks.forEach(k=>$(k).addEventListener("change",e=>{S[k]=e.target.checked;$("borderSet").disabled=!S.borderOn;buildLines();render();}));
+Object.keys(ranges).forEach(k=>$(k).addEventListener("input",e=>{S[k]=parseFloat(e.target.value);$(k+"V").textContent=ranges[k](S[k]);render();}));
+colors.forEach(k=>$(k).addEventListener("input",e=>{S[k]=e.target.value;$(k+"V").textContent=S[k].toUpperCase();render();}));
+
+function rawLines(){return S.text.split(/\r?\n/);}
+function lineText(t){return S.upper?t.toLocaleUpperCase("vi"):t;}
+function lp(i){if(!S.lines[i])S.lines[i]={size:100};return S.lines[i];}
+
+function buildLines(){
+  const box=$("lines");box.textContent="";
+  const ls=rawLines();
+  ls.forEach((t,i)=>{
+    if(!t.trim())return;
+    const p=lp(i);
+    const d=document.createElement("div");d.className="lineitem";
+    const tt=document.createElement("div");tt.className="t";tt.textContent=`Dòng ${i+1}: ${lineText(t)}`;
+    const c=document.createElement("div");c.className="ctrls";
+    const num=document.createElement("label");num.className="num";
+    const ni=document.createElement("input");ni.type="number";ni.min=20;ni.max=100;ni.step=1;ni.value=p.size;ni.id="ls"+i+"size";ni.setAttribute("aria-label",`Cỡ chữ dòng ${i+1}`);
+    ni.oninput=()=>{const v=parseFloat(ni.value);if(v>0){p.size=Math.min(100,v);render();}};
+    num.append(ni,"%");
+    const fs=document.createElement("select");fs.id="ls"+i+"font";fs.setAttribute("aria-label",`Font dòng ${i+1}`);
+    const o0=document.createElement("option");o0.value="";o0.textContent="Font chung";fs.appendChild(o0);
+    FONTS.forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;fs.appendChild(o);});
+    fs.value=p.font||"";fs.onchange=()=>{p.font=fs.value||undefined;render();};
+    const cl=document.createElement("label");cl.className="lc";cl.title="Màu riêng cho dòng này";
+    const cb=document.createElement("input");cb.type="checkbox";cb.checked=!!p.color;cb.id="ls"+i+"cc";cb.setAttribute("aria-label",`Màu riêng dòng ${i+1}`);
+    const ci=document.createElement("input");ci.type="color";ci.value=p.color||S.cText;ci.disabled=!p.color;ci.id="ls"+i+"color";ci.setAttribute("aria-label",`Màu dòng ${i+1}`);
+    cb.onchange=()=>{ci.disabled=!cb.checked;p.color=cb.checked?ci.value:undefined;render();};
+    ci.oninput=()=>{p.color=ci.value;render();};
+    cl.append(cb,ci);
+    c.append(num,fs,cl);d.append(tt,c);box.appendChild(d);
+  });
+}
+
+// --- drawing ---
+function fam(name){return `"${name}", "Times New Roman", serif`;}
+function fontFor(i){
+  const p=lp(i);
+  const base=(S.fontCustom&&S.fontCustom.trim())?S.fontCustom.trim():S.font;
+  return p.font||base;
+}
+function fontStr(name,px){return `${S.italic?"italic ":""}${S.bold?"700":"400"} ${px}px ${fam(name)}`;}
+
+function strokeRect(ctx,x,y,w,h,lw){ctx.lineWidth=lw;ctx.strokeRect(x+lw/2,y+lw/2,w-lw,h-lw);}
+
+function drawBorder(ctx,W,H,u){
+  // returns inset (px) where the border ends
+  const m=S.bMargin*u, t=S.bWidth*u, c=S.cBorder;
+  ctx.strokeStyle=c;ctx.fillStyle=c;
+  let x=m,y=m,w=W-2*m,h=H-2*m, end=m;
+  if(S.borderStyle==="single"){strokeRect(ctx,x,y,w,h,t);end=m+t;}
+  else if(S.borderStyle==="triple"){
+    const thin=Math.max(t*0.3,u*0.3),gap=t*0.6;
+    strokeRect(ctx,x,y,w,h,thin);
+    let o=thin+gap; strokeRect(ctx,x+o,y+o,w-2*o,h-2*o,t);
+    o+=t+gap; strokeRect(ctx,x+o,y+o,w-2*o,h-2*o,thin);
+    end=m+o+thin;
+  } else { // double & corner
+    const thin=Math.max(t*0.35,u*0.3),gap=t*0.7;
+    strokeRect(ctx,x,y,w,h,t);
+    const o=t+gap; strokeRect(ctx,x+o,y+o,w-2*o,h-2*o,thin);
+    end=m+o+thin;
+    if(S.borderStyle==="corner"){
+      const s=(o+thin)*1.9+u*2.5; // corner square size
+      const corners=[[x,y],[x+w-s,y],[x,y+h-s],[x+w-s,y+h-s]];
+      const bg=S.cBg;
+      corners.forEach(([cx,cy])=>{
+        ctx.fillStyle=c;ctx.fillRect(cx,cy,s,s);
+        ctx.fillStyle=bg;const i1=t*0.55;ctx.fillRect(cx+i1,cy+i1,s-2*i1,s-2*i1);
+        ctx.fillStyle=c;const r=s*0.22;ctx.beginPath();
+        const mx=cx+s/2,my=cy+s/2;ctx.moveTo(mx,my-r*1.4);ctx.lineTo(mx+r*1.4,my);ctx.lineTo(mx,my+r*1.4);ctx.lineTo(mx-r*1.4,my);ctx.closePath();ctx.fill();
+      });
+      end=Math.max(end,m+s*0.55);
+    }
+  }
+  return end;
+}
+
+function draw(ctx,W,H){
+  const u=H/(S.hM*100); // px per cm
+  ctx.save();
+  ctx.fillStyle=S.cBg;ctx.fillRect(0,0,W,H);
+  let inset=0;
+  if(S.borderOn) inset=drawBorder(ctx,W,H,u);
+  const pad=S.pad*u;
+  const ax=inset+pad, ay=inset+pad, aw=W-2*ax, ah=H-2*ay;
+  if(aw<=0||ah<=0){ctx.restore();return;}
+  const sx=S.sx/100;
+  const items=[];
+  rawLines().forEach((t,i)=>{
+    if(!t.trim()){items.push({empty:true,w:0.45});return;}
+    const txt=lineText(t.trim()), f=fontFor(i), w=lp(i).size/100;
+    ctx.font=fontStr(f,100);
+    if("letterSpacing" in ctx) ctx.letterSpacing=(S.ls/100*100)+"px";
+    const m=ctx.measureText(txt);
+    const asc=m.actualBoundingBoxAscent||72, desc=m.actualBoundingBoxDescent||5;
+    items.push({txt,f,w,mw:m.width/100,asc:asc/100,desc:desc/100,color:lp(i).color});
+  });
+  // trailing / leading empties trimmed
+  while(items.length&&items[0].empty)items.shift();
+  while(items.length&&items[items.length-1].empty)items.pop();
+  if(!items.length){ctx.restore();return;}
+  const lh=S.lh;
+  const sumH=items.reduce((a,it)=>a+it.w*lh,0);
+  let s=ah/sumH;
+  items.forEach(it=>{if(!it.empty&&it.mw>0) s=Math.min(s,aw/(it.mw*sx*it.w));});
+  s*=S.scale/100;
+  const used=items.reduce((a,it)=>a+it.w*lh*s,0);
+  const extra=(ah-used)/(items.length+1);
+  let y=ay+extra;
+  ctx.textAlign="center";ctx.textBaseline="alphabetic";
+  items.forEach(it=>{
+    const slot=it.w*lh*s;
+    if(!it.empty){
+      const px=s*it.w;
+      ctx.font=fontStr(it.f,px);
+      if("letterSpacing" in ctx) ctx.letterSpacing=(S.ls/100*px)+"px";
+      const ink=(it.asc+it.desc)*px;
+      const base=y+slot/2-ink/2+it.asc*px;
+      let kx=sx;
+      if(S.fill){const lw=it.mw*px; if(lw>0)kx=aw/lw;}
+      ctx.save();ctx.translate(W/2,base);ctx.scale(kx,1);
+      ctx.fillStyle=it.color||S.cText;
+      // letterSpacing adds trailing space; nudge to keep centered
+      const nudge=("letterSpacing" in ctx)?(S.ls/100*px)/2:0;
+      ctx.fillText(it.txt,nudge,0);
+      ctx.restore();
+    }
+    y+=slot+extra;
+  });
+  ctx.restore();
+}
+
+const cv=$("preview"), cx=cv.getContext("2d");
+let raf=0;
+function render(){
+  save();
+  cancelAnimationFrame(raf);
+  raf=requestAnimationFrame(async()=>{
+    await ensureFonts();
+    const W=2400, H=Math.round(W*S.hM/S.wM);
+    if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
+    draw(cx,W,H);
+    const r=S.wM/S.hM;
+    $("dimText").textContent=`${fmt(S.wM)} m × ${fmt(S.hM)} m`;
+    $("ratioText").textContent=`Tỷ lệ ${fmt(r,3)} : 1`;
+  });
+}
+function fmt(n,d=2){return (+n).toLocaleString("vi-VN",{maximumFractionDigits:d});}
+const loaded=new Set();
+async function ensureFonts(){
+  const names=new Set();rawLines().forEach((t,i)=>{if(t.trim())names.add(fontFor(i));});
+  const sample=lineText(S.text)||"Ệ";
+  const jobs=[];
+  names.forEach(n=>{const k=n+S.bold+S.italic;if(loaded.has(k))return;
+    jobs.push(document.fonts.load(fontStr(n,40),sample).then(()=>loaded.add(k)).catch(()=>loaded.add(k)));});
+  if(jobs.length) await Promise.race([Promise.all(jobs),new Promise(r=>setTimeout(r,2500))]);
+}
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>render());
+
+// --- export ---
+function toast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3200);}
+let dl=null; (async()=>{try{dl=await window.claude?.use?.("downloads");}catch(e){dl=null;}})();
+async function exportImg(type){
+  await ensureFonts();
+  let W=parseInt(S.res,10), H=Math.round(W*S.hM/S.wM);
+  const c=document.createElement("canvas");c.width=W;c.height=H;
+  const ctx=c.getContext("2d");
+  if(!ctx){toast("Máy không đủ bộ nhớ cho độ phân giải này. Hãy chọn độ phân giải nhỏ hơn.");return;}
+  draw(ctx,W,H);
+  const mime=type==="jpg"?"image/jpeg":"image/png";
+  const blob=await new Promise(r=>c.toBlob(r,mime,0.95));
+  if(!blob){toast("Không tạo được ảnh ở độ phân giải này. Hãy chọn độ phân giải nhỏ hơn.");return;}
+  const name=`bang-ron-${String(S.wM).replace(".",",")}x${String(S.hM).replace(".",",")}m.${type}`;
+  if(dl){
+    try{await dl.save({filename:name,data:blob});toast("Đã lưu "+name);return;}
+    catch(e){if(e&&e.code==="declined")return; if(e&&e.code==="rate_limited"){toast("Đang có một hộp thoại lưu file mở. Thử lại sau giây lát.");return;}}
+  }
+  const url=URL.createObjectURL(blob);$("modalImg").src=url;$("modal").hidden=false;
+}
+$("btnPng").onclick=()=>exportImg("png");
+$("btnJpg").onclick=()=>exportImg("jpg");
+$("modalClose").onclick=()=>{$("modal").hidden=true;};
+$("btnReset").onclick=()=>{S=JSON.parse(JSON.stringify(DEFAULT));syncUI();render();toast("Đã khôi phục mẫu ban đầu");};
+
+syncUI();render();
+</script>
+
+</body></html>
